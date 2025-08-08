@@ -2,3 +2,31 @@
 .Rhistory
 .RData
 .Ruserdata
+# macOS 系统文件
+.DS_Store
+
+# R / RStudio
+*.Rproj
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# Jupyter Notebooks 缓存
+.ipynb_checkpoints/
+
+# 数据和中间结果
+GDCdata/
+GSE*/
+data_raw/
+data_clean/
+results/
+figures/
+*.tar.gz
+*.RData
+*.txt.gz
+
+# 压缩包、日志
+*.zip
+*.log
+
