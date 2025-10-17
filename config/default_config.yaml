@@ -1,0 +1,277 @@
+# ========================================
+# 生物信息学自动化分析流水线 - 默认配置
+# ========================================
+
+# 项目基本信息
+project:
+  name: "AutoBioAnalysis"
+  author: "Automated Pipeline"
+  date: "auto"  # auto 表示使用当前日期
+  output_dir: "data_output"
+  create_subfolders: true
+
+# 数据来源配置
+data:
+  # 数据类型: tcga, geo, metabolomics, local
+  source: "auto"
+
+  # 输入文件路径
+  input_file: ""
+  phenotype_file: ""
+
+  # 数据ID (用于GEO/TCGA自动下载)
+  geo_id: ""
+  tcga_project: ""  # 例如: TCGA-LIHC
+
+  # 基因ID类型
+  gene_id_type: "SYMBOL"  # ENSEMBL, ENTREZID, SYMBOL
+
+  # 样本类型列名(用于自动识别分组)
+  sample_type_column: "type"
+
+  # TCGA样本类型映射
+  tcga_tumor_codes: ["01", "02", "03", "05", "06", "07", "08", "09"]
+  tcga_normal_codes: ["11", "12", "13", "14"]
+
+# 预处理配置
+preprocessing:
+  # 数据转换
+  log_transform: "auto"  # auto, yes, no, log2, log10
+  auto_log_threshold: 50  # 当max(data) > threshold时自动log转换
+
+  # 归一化方法
+  normalization: "none"  # none, quantile, TMM, RLE, VST
+
+  # 过滤设置
+  filter_low_expr: true
+  expr_threshold: 1  # 表达量阈值
+  min_sample_pct: 0.2  # 至少在20%样本中表达
+
+  filter_low_variance: true
+  variance_quantile: 0.2  # 保留方差前80%的基因
+
+  # 缺失值处理
+  na_handling: "remove"  # remove, impute, keep
+  max_na_rate: 0.5  # 缺失率>50%的基因/样本将被移除
+
+  # 批次效应
+  batch_correction: false
+  batch_method: "ComBat"  # ComBat, limma
+  batch_column: "batch"
+
+  # 重复基因处理
+  duplicate_genes: "max_variance"  # max_variance, mean, first
+
+  # 样本去重
+  remove_duplicates: true
+  id_columns: []
+
+# 质量控制
+quality_control:
+  enable: true
+
+  # PCA异常值检测
+  pca_outlier_detection: true
+  pca_sd_threshold: 3
+
+  # 样本相关性检测
+  correlation_check: true
+  min_correlation: 0.7
+
+  # 生成质控图
+  plot_boxplot: true
+  plot_density: true
+  plot_correlation: true
+  plot_pca: true
+
+# 差异分析配置
+differential_analysis:
+  enable: true
+
+  # 分析方法
+  method: "limma"  # limma, DESeq2, edgeR, wilcoxon
+
+  # 比较组设置
+  comparisons:
+    - name: "Tumor_vs_Normal"
+      group1: "Tumor"
+      group2: "Normal"
+
+  # 阈值设置
+  p_value_cutoff: 0.05
+  adj_p_value_cutoff: 0.05
+  logfc_cutoff: 1.0
+  use_adjusted_p: true
+
+  # limma特定参数
+  limma_trend: true
+  limma_robust: true
+
+  # DESeq2特定参数
+  deseq2_test: "Wald"  # Wald, LRT
+  deseq2_fit_type: "parametric"
+
+  # 结果导出
+  export_full_results: true
+  export_top_genes: 100
+
+# 功能富集分析
+enrichment:
+  enable: true
+
+  # 数据库选择
+  databases:
+    - "GO_BP"
+    - "GO_MF"
+    - "GO_CC"
+    - "KEGG"
+    - "Hallmark"
+    - "Reactome"
+
+  # 生物体
+  organism: "hsa"  # hsa(人), mmu(小鼠), rno(大鼠)
+  org_db: "org.Hs.eg.db"  # org.Hs.eg.db, org.Mm.eg.db
+
+  # 基因集大小限制
+  min_gene_set_size: 10
+  max_gene_set_size: 500
+
+  # GSEA参数
+  gsea_nperm: 1000
+  gsea_min_size: 15
+  gsea_max_size: 500
+
+  # ORA参数 (Over-Representation Analysis)
+  ora_p_cutoff: 0.05
+  ora_q_cutoff: 0.2
+
+  # 结果筛选
+  top_n_pathways: 20
+  pathway_p_cutoff: 0.05
+
+# 可视化配置
+visualization:
+  # 基本图形
+  plot_pca: true
+  plot_umap: true
+  plot_tsne: false
+
+  # 差异分析图
+  plot_volcano: true
+  plot_ma: true
+  plot_heatmap: true
+
+  # 热图设置
+  heatmap_top_genes: 50
+  heatmap_clustering: true
+  heatmap_scale: "row"  # row, column, none
+
+  # 富集分析图
+  plot_dotplot: true
+  plot_barplot: true
+  plot_cnetplot: true
+  plot_enrichmap: false
+
+  # 图形参数
+  figure_format: "png"  # png, pdf, both
+  figure_dpi: 300
+  figure_width: 8
+  figure_height: 6
+
+  # 主题
+  ggplot_theme: "theme_bw"  # theme_bw, theme_classic, theme_minimal
+
+# 高级分析(可选)
+advanced_analysis:
+  # 生存分析
+  survival_analysis:
+    enable: false
+    time_column: "OS.time"
+    event_column: "OS"
+    method: "auto_cutoff"  # median, quartile, auto_cutoff
+
+  # WGCNA共表达网络
+  wgcna:
+    enable: false
+    soft_power: "auto"
+    min_module_size: 30
+
+  # 免疫浸润分析
+  immune_infiltration:
+    enable: false
+    methods: ["CIBERSORT", "xCell", "ESTIMATE"]
+
+  # 通路打分
+  pathway_scoring:
+    enable: false
+    method: "ssGSEA"  # ssGSEA, GSVA
+
+# 代谢组学特定配置
+metabolomics:
+  # 数据类型
+  data_type: "targeted"  # targeted, untargeted
+
+  # 归一化方法
+  normalization: "sum"  # sum, median, pqn, vst
+
+  # 缺失值填充
+  imputation: "half_min"  # half_min, knn, rf
+
+  # 统计方法
+  statistical_test: "t_test"  # t_test, wilcoxon, anova
+
+  # 代谢物注释
+  annotation_db: "HMDB"  # HMDB, KEGG, ChEBI
+
+  # VIP过滤 (Variable Importance in Projection)
+  use_vip: true
+  vip_threshold: 1.0
+
+# 报告生成
+report:
+  enable: true
+  format: "html"  # html, pdf, both
+
+  # 报告内容
+  include_code: false
+  include_session_info: true
+  include_parameters: true
+
+  # 报告模板
+  template: "templates/report_template.Rmd"
+
+  # 输出选项
+  self_contained: true
+  toc: true
+  toc_depth: 3
+
+  # 报告语言
+  language: "zh-CN"  # zh-CN, en-US
+
+# 计算资源
+resources:
+  # 并行计算
+  parallel: true
+  n_cores: 4  # auto 表示使用所有可用核心
+
+  # 内存限制 (GB)
+  max_memory: 16
+
+# 日志和调试
+logging:
+  enable: true
+  log_file: "logs/pipeline.log"
+  log_level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  verbose: true
+
+  # 保存中间结果
+  save_intermediate: true
+  intermediate_dir: "data_output/intermediate"
+
+# 可重现性
+reproducibility:
+  set_seed: true
+  seed: 12345
+  save_session_info: true
+  save_r_version: true
+  save_package_versions: true

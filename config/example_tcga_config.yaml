@@ -1,0 +1,132 @@
+# ========================================
+# TCGA数据分析示例配置
+# 适用于: TCGA-LIHC 及其他TCGA项目
+# ========================================
+
+project:
+  name: "TCGA_LIHC_Analysis"
+  author: "Research Team"
+  date: "auto"
+  output_dir: "data_output/TCGA_LIHC"
+  create_subfolders: true
+
+data:
+  source: "tcga"
+  tcga_project: "TCGA-LIHC"
+  gene_id_type: "ENSEMBL"
+  sample_type_column: "type"
+
+  # TCGA样本类型代码(通常不需要修改)
+  tcga_tumor_codes: ["01", "02", "03"]
+  tcga_normal_codes: ["11"]
+
+preprocessing:
+  log_transform: "auto"
+  normalization: "none"
+
+  filter_low_expr: true
+  expr_threshold: 1
+  min_sample_pct: 0.1
+
+  filter_low_variance: true
+  variance_quantile: 0.3
+
+  na_handling: "remove"
+  max_na_rate: 0.3
+
+  batch_correction: false
+  duplicate_genes: "max_variance"
+  remove_duplicates: true
+
+quality_control:
+  enable: true
+  pca_outlier_detection: false
+  correlation_check: true
+  plot_boxplot: true
+  plot_pca: true
+
+differential_analysis:
+  enable: true
+  method: "limma"
+
+  comparisons:
+    - name: "Tumor_vs_Normal"
+      group1: "Tumor"
+      group2: "Normal"
+
+  p_value_cutoff: 0.05
+  adj_p_value_cutoff: 0.05
+  logfc_cutoff: 1.0
+  use_adjusted_p: true
+
+  limma_trend: true
+  limma_robust: true
+
+  export_full_results: true
+  export_top_genes: 200
+
+enrichment:
+  enable: true
+
+  databases:
+    - "GO_BP"
+    - "KEGG"
+    - "Hallmark"
+
+  organism: "hsa"
+  org_db: "org.Hs.eg.db"
+
+  min_gene_set_size: 10
+  max_gene_set_size: 500
+
+  gsea_min_size: 15
+  ora_p_cutoff: 0.05
+  ora_q_cutoff: 0.2
+
+  top_n_pathways: 30
+
+visualization:
+  plot_pca: true
+  plot_umap: true
+  plot_volcano: true
+  plot_heatmap: true
+
+  heatmap_top_genes: 50
+  heatmap_clustering: true
+
+  plot_dotplot: true
+  plot_barplot: true
+
+  figure_format: "png"
+  figure_dpi: 300
+  figure_width: 8
+  figure_height: 6
+
+advanced_analysis:
+  survival_analysis:
+    enable: false
+  wgcna:
+    enable: false
+  immune_infiltration:
+    enable: false
+
+report:
+  enable: false
+  format: "html"
+  include_code: false
+  include_session_info: true
+
+resources:
+  parallel: true
+  n_cores: 4
+
+logging:
+  enable: true
+  log_level: "INFO"
+  verbose: true
+  save_intermediate: true
+
+reproducibility:
+  set_seed: true
+  seed: 12345
+  save_session_info: true

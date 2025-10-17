@@ -1,0 +1,104 @@
+# ========================================
+# GEO数据分析示例配置
+# 适用于: GEO数据集(如GSE114564)
+# ========================================
+
+project:
+  name: "GEO_Analysis"
+  author: "Research Team"
+  date: "auto"
+  output_dir: "data_output/GEO"
+  create_subfolders: true
+
+data:
+  source: "geo"
+  geo_id: "GSE114564"
+  gene_id_type: "SYMBOL"
+  sample_type_column: "response"  # 根据实际元数据调整
+
+preprocessing:
+  log_transform: "auto"
+  normalization: "quantile"
+
+  filter_low_expr: true
+  expr_threshold: 3
+  min_sample_pct: 0.2
+
+  filter_low_variance: true
+  variance_quantile: 0.2
+
+  na_handling: "impute"
+  max_na_rate: 0.2
+
+  batch_correction: true
+  batch_method: "ComBat"
+  batch_column: "batch"
+
+  duplicate_genes: "max_variance"
+
+quality_control:
+  enable: true
+  pca_outlier_detection: true
+  pca_sd_threshold: 3
+  correlation_check: true
+
+differential_analysis:
+  enable: true
+  method: "limma"
+
+  comparisons:
+    - name: "Responder_vs_NonResponder"
+      group1: "Responder"
+      group2: "NonResponder"
+
+  p_value_cutoff: 0.05
+  adj_p_value_cutoff: 0.05
+  logfc_cutoff: 0.585  # log2(1.5)
+  use_adjusted_p: true
+
+  limma_trend: true
+  limma_robust: true
+
+enrichment:
+  enable: true
+
+  databases:
+    - "GO_BP"
+    - "GO_MF"
+    - "KEGG"
+    - "Hallmark"
+    - "Reactome"
+
+  organism: "hsa"
+  org_db: "org.Hs.eg.db"
+
+  min_gene_set_size: 5
+  max_gene_set_size: 500
+
+visualization:
+  plot_pca: true
+  plot_umap: true
+  plot_volcano: true
+  plot_heatmap: true
+
+  heatmap_top_genes: 100
+
+  plot_dotplot: true
+  plot_barplot: true
+  plot_cnetplot: true
+
+  figure_format: "both"
+  figure_dpi: 300
+
+report:
+  enable: false
+  format: "html"
+
+logging:
+  enable: true
+  verbose: true
+  save_intermediate: true
+
+reproducibility:
+  set_seed: true
+  seed: 42
